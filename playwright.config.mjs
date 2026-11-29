@@ -11,6 +11,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     headless: true,
     browserName: 'chromium',
+    launchOptions: {
+      args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
