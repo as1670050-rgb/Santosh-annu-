@@ -128,7 +128,7 @@ export default function Universe3D({ stage, onReady }) {
   useEffect(()=>{
     const node=host.current;
     if(!node || !window.WebGLRenderingContext) return;
-    let renderer, observer, frame=0, active=true;
+    let renderer, observer, frame=0, active=true, resize=()=>{};
     const disposable=[];
     try{
       const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -181,7 +181,7 @@ export default function Universe3D({ stage, onReady }) {
       galaxyGroup.visible=false;
       scene.add(galaxyGroup);
       const clock=new THREE.Clock();
-      const resize=()=>{
+      resize=()=>{
         const w=node.clientWidth||window.innerWidth,h=node.clientHeight||window.innerHeight;
         camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
       };
