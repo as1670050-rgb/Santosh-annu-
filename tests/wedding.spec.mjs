@@ -9,6 +9,18 @@ test('wedding invitation opens, shows events and location cards on mobile', asyn
   await page.getByRole('button', { name: /Tap to Open/i }).click();
   await expect(page.locator('.cosmos')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('.curtains')).toHaveCount(1);
+  const webgl = await page.evaluate(() => !!(window.WebGL2RenderingContext || window.WebGLRenderingContext));
+  const canvas = page.locator('.universe-3d canvas');
+  if (webgl) {
+    await expect.poll(async () => canvas.count(), { timeout: 6000 }).toBeGreaterThan(0);
+    await expect(page.locator('.cosmos')).toHaveClass(/webgl-ready/);
+    const canvasSize = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+    expect(canvasSize.width).toBeGreaterThan(0);
+    expect(canvasSize.height).toBeGreaterThan(0);
+  } else {
+    console.info('WebGL unavailable in test browser: CSS fallback inspected');
+    await expect(page.locator('.cosmos .earth-svg')).toHaveCount(1);
+  }
   await page.getByRole('button', { name: /निमंत्रण देखें/ }).click();
   await expect(page.locator('main.paper')).toBeVisible({ timeout: 8000 });
   await expect(page.getByText('संतोष कुमार', { exact: false }).first()).toBeVisible();
@@ -21,7 +33,7 @@ test('wedding invitation opens, shows events and location cards on mobile', asyn
   await expect(page.locator('.heart canvas')).toHaveCount(1);
   const photo = page.locator('.heart img');
   await expect(photo).toHaveCount(1);
-  expect(await photo.evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
+  await expect.poll(async () => photo.evaluate(el => el.complete && el.naturalWidth > 0), { timeout: 10000 }).toBe(true);
   await page.getByRole('button', { name: 'पूरी तस्वीर देखें' }).click();
   await expect(page.locator('.heart canvas')).toHaveClass(/scratched/);
   await page.screenshot({ path: 'test-results/mobile-invitation.png', fullPage: true });
