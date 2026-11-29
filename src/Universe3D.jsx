@@ -132,8 +132,9 @@ export default function Universe3D({ stage, onReady }) {
     const disposable=[];
     try{
       const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lowPower = reduced || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
       renderer=new THREE.WebGLRenderer({antialias:window.devicePixelRatio<2,alpha:true,powerPreference:'high-performance'});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,lowPower ? 1 : 1.5));
       renderer.setSize(node.clientWidth || window.innerWidth,node.clientHeight || window.innerHeight);
       renderer.setClearColor(0x000000,0);
       renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -153,25 +154,25 @@ export default function Universe3D({ stage, onReady }) {
       const tex=paintEarth(),cloud=cloudsTexture();
       if(tex)disposable.push(tex);
       if(cloud)disposable.push(cloud);
-      const geo=new THREE.SphereGeometry(1.78,64,48);
+      const geo=new THREE.SphereGeometry(1.78,lowPower ? 40 : 64,lowPower ? 28 : 48);
       const surface=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,map:tex||null,metalness:.04,roughness:.9}));
       earthGroup.add(surface);
-      const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.84,48,32),new THREE.MeshBasicMaterial({color:0x53baff,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
+      const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.84,lowPower ? 32 : 48,lowPower ? 24 : 32),new THREE.MeshBasicMaterial({color:0x53baff,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
       earthGroup.add(atmosphere);
-      const clouds=new THREE.Mesh(new THREE.SphereGeometry(1.80,48,32),new THREE.MeshStandardMaterial({map:cloud||null,transparent:true,opacity:.26,depthWrite:false}));
+      const clouds=new THREE.Mesh(new THREE.SphereGeometry(1.80,lowPower ? 32 : 48,lowPower ? 24 : 32),new THREE.MeshStandardMaterial({map:cloud||null,transparent:true,opacity:.26,depthWrite:false}));
       earthGroup.add(clouds);
-      const starFar=starField(reduced?350:1300,90,12843);
-      const starNear=starField(reduced?150:560,25,4488);
+      const starFar=starField(lowPower?420:1300,90,12843);
+      const starNear=starField(lowPower?150:560,25,4488);
       scene.add(starFar,starNear);
       const galaxyGroup=new THREE.Group();
-      const galaxyA=spiralGalaxy(743,3.7,'#986aff',reduced?700:2500);
+      const galaxyA=spiralGalaxy(743,3.7,'#986aff',lowPower?800:2500);
       galaxyA.rotation.set(.7,.25,-.4);
       galaxyGroup.add(galaxyA);
-      const galaxyB=spiralGalaxy(273,2.2,'#ff9dbc',reduced?400:1100);
+      const galaxyB=spiralGalaxy(273,2.2,'#ff9dbc',lowPower?400:1100);
       galaxyB.position.set(5.1,-1.6,-3.5);
       galaxyB.rotation.set(-.4,.5,.3);
       galaxyGroup.add(galaxyB);
-      const galaxyC=spiralGalaxy(348,1.7,'#88caff',reduced?300:800);
+      const galaxyC=spiralGalaxy(348,1.7,'#88caff',lowPower?260:800);
       galaxyC.position.set(-5.4,2.1,-4.2);
       galaxyC.rotation.set(.1,.8,.25);
       galaxyGroup.add(galaxyC);
@@ -189,6 +190,7 @@ export default function Universe3D({ stage, onReady }) {
       const render=()=>{
         if(!active)return;
         frame=requestAnimationFrame(render);
+        if(document.hidden)return;
         const t=clock.getElapsedTime();
         surface.rotation.y=t*.13;surface.rotation.z=.07;
         clouds.rotation.y=t*.16;
