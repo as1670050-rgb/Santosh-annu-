@@ -9,7 +9,12 @@ test('wedding invitation opens, shows events and location cards on mobile', asyn
   await page.getByRole('button', { name: /Tap to Open/i }).click();
   await expect(page.locator('.cosmos')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('.curtains')).toHaveCount(1);
-  const webgl = await page.evaluate(() => !!(window.WebGL2RenderingContext || window.WebGLRenderingContext));
+  const webgl = await page.evaluate(() => {
+    try {
+      const probe = document.createElement('canvas');
+      return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    } catch { return false; }
+  });
   const canvas = page.locator('.universe-3d canvas');
   if (webgl) {
     await expect.poll(async () => canvas.count(), { timeout: 6000 }).toBeGreaterThan(0);
