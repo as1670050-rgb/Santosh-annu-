@@ -18,5 +18,5 @@ jobs:
       - name: Verify build and required photo
         run: |
           test -s dist/index.html
-          test -s dist/couple.jpg
+          test -s dist/IMG-20261129-WA0020.jpg
           echo "Build and scratch photo present"
