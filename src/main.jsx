@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useRef,useCallback} from 'react';
 import {createRoot} from 'react-dom/client';
+import Universe3D from './Universe3D.jsx';
 const events=[['08','मंगलवार','मेहंदी, हल्दी एवं संगीत','रंगों और मंगल गीतों के साथ शुभ शुरुआत।','haldi'],['09','बुधवार','मंडप एवं पूजन','मंडपाच्छादन, कलश स्थापन, वंश रोपण, हरिद्राबंधन, देव पूजा एवं घृतढारी।','mandap'],['10','गुरुवार','शुभ विवाह','संध्या 3 बजे दीपनगर से हाजीपुर (वैशाली) के लिए बारात प्रस्थान। रात्रि में शुभ विवाह।','wedding'],['13','रविवार','स्वागत समारोह एवं प्रीतिभोज','संध्या 7 बजे से आपके आगमन तक।','buffet']];
 const dishes=[['पूरी','#e9ad48','puri'],['सब्जी','#b36a2c','curry'],['मिठाई','#dca055','sweet'],['पुलाव','#e7dfae','rice'],['दाल','#d69d32','dal'],['दूसरी सब्जी','#6d883f','veg']];
 const venue='एन.एच.भी. मैरिज हॉल, बाईपास रोड, दीपनगर (नालंदा)';
@@ -24,8 +25,10 @@ function Cosmos({finish}){
   ];
   return()=>timers.forEach(clearTimeout);
  },[finish]);
- return <section className={'cosmos stage'+stage} aria-label="शुभ विवाह के लिए ब्रह्मांड यात्रा का एनिमेशन">
+ const [webgl,setWebgl]=useState(false);
+ return <section className={'cosmos stage'+stage+(webgl?' webgl-ready':'')} aria-label="शुभ विवाह के लिए ब्रह्मांड यात्रा का एनिमेशन">
   <div className="nebula"/>
+  <Universe3D stage={stage} onReady={()=>setWebgl(true)}/>
   <div className="cosmic-depth" aria-hidden="true"/>
   {stars.map((star,i)=><i className="star" key={i} style={{left:star.x+'%',top:star.y+'%',width:star.s,height:star.s,animationDelay:star.d+'s'}}/>)}
   <div className="shooting-stars" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i} style={{top:(10+i*14)+'%',left:(8+i*17)%75+'%',animationDelay:(i*1.3)+'s'}}/>)}</div>
@@ -55,6 +58,10 @@ const CSS=String.raw`
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap');
 :root{font-family:'Noto Serif Devanagari',Georgia,serif;color:#6b2931;background:#162b25;scroll-behavior:smooth;--gold:#d3a660;--maroon:#7e2436}*{box-sizing:border-box}body{margin:0}button,a{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #b98342;outline-offset:4px}button:disabled{cursor:default}h1,h2,h3,p{margin:0}p{line-height:1.65}small{display:block;font-size:12px}button{border:0} .cover{min-height:100svh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse,#4b6656,#142c25 75%)}.emboss{width:min(530px,100%);min-height:min(780px,92svh);position:relative;display:grid;place-items:center;border:double 7px #e3bc78;box-shadow:0 0 0 5px #1f382e,0 0 0 6px #ac834d,0 24px 80px #020e09;background:repeating-linear-gradient(45deg,#243e32 0 2px,#294638 2px 4px);isolation:isolate;overflow:hidden}.emboss:before{content:'';position:absolute;inset:14px;border:1px solid #cda769;border-radius:46% 46% 5px 5px/18% 18% 5px 5px;z-index:-1}.cover-inside{text-align:center;padding:55px 20px;color:#f9dfaa;display:grid;justify-items:center;gap:16px}.mini-ganesh{font-size:57px;color:#eac47f;text-shadow:0 3px #78511f}.tiny{font-size:12px;letter-spacing:.08em}.cover h1{font-size:clamp(65px,16vw,114px);line-height:.95;font-weight:700;letter-spacing:-.05em;color:#f9db96;text-shadow:0 2px #b68039,0 5px #744422,0 10px 25px #0c2018}.couple-title{font-size:clamp(18px,5vw,29px)}.couple-title span,.amp{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:#b78a4b}.goldbtn{display:inline-block;text-decoration:none;color:#fff2d7;background:linear-gradient(160deg,#a53747,#6f1829);border:2px solid #e5bf7a;box-shadow:0 4px 0 #a56c37,0 10px 28px #4e1c2b44;border-radius:40px;padding:13px 25px;font-weight:600;text-align:center}.pulse{animation:pulse 2.5s infinite}.ribbon{height:60px;width:min(80vw,390px);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 4px #07150f88)}.ribbon i{width:45%;height:37px;background:linear-gradient(15deg,#9b6626,#f6d78d 45%,#be873c 70%,#ffe2a2);border:1px solid #fbe5a5;transform:skewY(-8deg);border-radius:60% 8% 8% 60%}.ribbon i:last-child{transform:scaleX(-1) skewY(-8deg)}.ribbon b{z-index:2;width:49px;height:49px;border-radius:50%;background:radial-gradient(#fff8d4 0 12%,#a56e2d 15% 30%,#f9dd9d 35% 55%,#a87638 60%);border:2px solid #ffdc9d}.floral{position:absolute;inset:0;pointer-events:none;overflow:hidden}.corner{position:absolute;width:126px;height:126px;opacity:.93;z-index:1}.corner svg{position:absolute;width:65px;filter:drop-shadow(1px 2px 2px #5e283d32)}.corner svg:nth-child(2){left:40px;top:-13px;width:56px}.corner svg:nth-child(3){top:45px;left:-10px;width:55px}.corner i,.corner b{position:absolute;width:37px;height:15px;background:#667b4e;border-radius:90% 0;z-index:-1;transform:rotate(25deg);top:52px;left:40px}.corner b{top:18px;left:82px;transform:rotate(80deg)}.c0{top:0;left:0}.c1{top:0;right:0;transform:scaleX(-1)}.c2{bottom:0;left:0;transform:scaleY(-1)}.c3{bottom:0;right:0;transform:scale(-1)}
 
+/* Native WebGL Three.js scene, with CSS/SVG fallback for unsupported browsers. */
+.universe-3d{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.universe-3d canvas{display:block;width:100%;height:100%;pointer-events:none}
+.cosmos.webgl-ready .earth,.cosmos.webgl-ready .galaxies,.cosmos.webgl-ready .cosmic-rings{opacity:0!important;visibility:hidden;pointer-events:none}
 /* Cinematic universe motion: staged galaxy reveal, orbital glow and star travel. */
 .cosmos{transition:opacity 1.05s ease,filter 1.05s ease;perspective:950px}
 .cosmos.stage3{opacity:0;filter:blur(9px);pointer-events:none}
