@@ -32,7 +32,7 @@ test('wedding invitation opens, shows events and location cards on mobile', asyn
   await expect(page.getByText('तन्नु कुमारी', { exact: false }).first()).toBeVisible();
   await expect(page.locator('.count strong')).toHaveCount(4);
   await expect(page.getByRole('heading', { name: 'बारात स्थल' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'भोज स्थल' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'भोज स्थल', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'बारात का लोकेशन देखें' })).toHaveAttribute('href', /google\.com\/maps/);
   await expect(page.getByRole('link', { name: 'भोज स्थल का लोकेशन देखें' })).toHaveAttribute('href', /google\.com\/maps/);
   await expect(page.locator('.heart canvas')).toHaveCount(1);
