@@ -33,10 +33,6 @@ jobs:
             test-results/
             playwright-report/
           if-no-files-found: ignore
-      - name: Configure and enable GitHub Pages if available
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
