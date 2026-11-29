@@ -20,6 +20,19 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - name: Install Chromium browser for tests
+        run: npx playwright install --with-deps chromium
+      - name: Test wedding cover, animation transitions, scratch photo, maps
+        run: npm run test:e2e
+      - name: Upload browser screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wedding-browser-test-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
