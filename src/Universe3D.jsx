@@ -144,6 +144,8 @@ export default function Universe3D({ stage, onReady }) {
       const scene=new THREE.Scene();
       const camera=new THREE.PerspectiveCamera(48,(node.clientWidth||window.innerWidth)/(node.clientHeight||window.innerHeight),.1,260);
       camera.position.set(0,0,8.8);
+      camera.userData.baseX=0;
+      camera.rotation.z=-.018;
       const light=new THREE.DirectionalLight(0xfff0d0,3.8);light.position.set(-4,3,6);scene.add(light);
       const rim=new THREE.DirectionalLight(0x6cb9ff,2.5);rim.position.set(4,-1,-4);scene.add(rim);
       scene.add(new THREE.AmbientLight(0x304e82,1.2));
@@ -194,7 +196,8 @@ export default function Universe3D({ stage, onReady }) {
         starNear.rotation.y=t*.0025;
         galaxyGroup.rotation.y=t*.018;
         galaxyGroup.rotation.z=t*.011;
-        if(!reduced)camera.position.x=Math.sin(t*.15)*.12;
+        // The camera's animated baseX is owned by GSAP; subtle parallax is additive.
+        camera.position.x=camera.userData.baseX+(reduced?0:Math.sin(t*.22)*.075);
         renderer.render(scene,camera);
       };
       three.current={camera,earthGroup,galaxyGroup,renderer};
@@ -213,10 +216,10 @@ export default function Universe3D({ stage, onReady }) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener('resize',resize);
-      gsap.killTweensOf(three.current?.camera?.position);
-      gsap.killTweensOf(three.current?.earthGroup?.position);
-      gsap.killTweensOf(three.current?.earthGroup?.scale);
-      gsap.killTweensOf(three.current?.galaxyGroup?.scale);
+      if(three.current){
+        const {camera,earthGroup,galaxyGroup}=three.current;
+        [camera.position,camera.rotation,camera.userData,earthGroup.position,earthGroup.scale,earthGroup.rotation,galaxyGroup.scale,galaxyGroup.rotation,galaxyGroup.position].forEach(target=>gsap.killTweensOf(target));
+      }
       disposable.forEach(item=>item?.dispose?.());
       renderer?.dispose();
       if(renderer?.domElement?.parentNode===node)node.removeChild(renderer.domElement);
@@ -228,18 +231,41 @@ export default function Universe3D({ stage, onReady }) {
     if(!objects)return;
     const {camera,earthGroup,galaxyGroup}=objects;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration=reduced?.01:2;
-    if(stage>=1){
+    const d=reduced?.01:1;
+    const targets=[camera.position,camera.rotation,camera.userData,earthGroup.position,earthGroup.scale,earthGroup.rotation,galaxyGroup.scale,galaxyGroup.rotation];
+    targets.forEach(target=>gsap.killTweensOf(target));
+    const cinematic={ease:'power2.inOut',overwrite:'auto'};
+    if(stage===0){
+      // An establishing shot: ease toward the rotating planet as the curtains open.
+      gsap.fromTo(camera.position,{z:10.2},{z:8.8,duration:2.1*d,...cinematic});
+      gsap.fromTo(earthGroup.scale,{x:.83,y:.83,z:.83},{x:1,y:1,z:1,duration:2.2*d,...cinematic});
+      gsap.to(camera.rotation,{z:.014,duration:2.3*d,...cinematic});
+    } else if(stage===1){
+      // Travel back from Earth into the 3D starfield while sweeping across the galaxy.
       galaxyGroup.visible=true;
-      gsap.to(earthGroup.position,{x:-.65,y:-.3,z:-1.8,duration,ease:'power2.inOut'});
-      gsap.to(earthGroup.scale,{x:.2,y:.2,z:.2,duration,ease:'power3.inOut'});
-      gsap.to(galaxyGroup.scale,{x:1.35,y:1.35,z:1.35,duration:duration*1.5,ease:'power2.out'});
-      gsap.to(camera.position,{z:6.6,duration:duration*1.5,ease:'power2.inOut'});
+      gsap.to(earthGroup.position,{x:-1.5,y:-.45,z:-2,duration:2.25*d,...cinematic});
+      gsap.to(earthGroup.scale,{x:.16,y:.16,z:.16,duration:2.1*d,ease:'power3.inOut',overwrite:'auto'});
+      gsap.to(galaxyGroup.scale,{x:1.5,y:1.5,z:1.5,duration:2.7*d,...cinematic});
+      gsap.to(galaxyGroup.rotation,{z:.22,duration:2.7*d,...cinematic});
+      gsap.to(camera.position,{y:.26,z:6.65,duration:2.65*d,...cinematic});
+      gsap.to(camera.userData,{baseX:.52,duration:2.65*d,...cinematic});
+      gsap.to(camera.rotation,{z:-.045,duration:2.65*d,...cinematic});
+    } else if(stage===2){
+      // Slow orbital reveal behind Ganesh Ji; keep the blessing readable and centered.
+      galaxyGroup.visible=true;
+      gsap.to(galaxyGroup.scale,{x:1.8,y:1.8,z:1.8,duration:2.6*d,ease:'sine.inOut',overwrite:'auto'});
+      gsap.to(galaxyGroup.rotation,{z:.38,y:.15,duration:2.7*d,...cinematic});
+      gsap.to(earthGroup.scale,{x:.04,y:.04,z:.04,duration:1.2*d,...cinematic});
+      gsap.to(camera.position,{y:0,z:7.3,duration:2.4*d,...cinematic});
+      gsap.to(camera.userData,{baseX:0,duration:2.4*d,...cinematic});
+      gsap.to(camera.rotation,{z:0,duration:2.4*d,...cinematic});
+    } else if(stage>=3){
+      // The final push and golden flash bridge the universe to the invitation.
+      gsap.to(galaxyGroup.scale,{x:2.35,y:2.35,z:2.35,duration:1.1*d,ease:'power2.in',overwrite:'auto'});
+      gsap.to(camera.position,{z:5.8,duration:1.1*d,ease:'power2.in',overwrite:'auto'});
+      gsap.to(camera.rotation,{z:.08,duration:1.1*d,...cinematic});
     }
-    if(stage>=2){
-      gsap.to(galaxyGroup.scale,{x:1.75,y:1.75,z:1.75,duration:2.2,ease:'sine.inOut'});
-      gsap.to(camera.position,{z:7.6,duration:2,ease:'sine.inOut'});
-    }
+    return()=>targets.forEach(target=>gsap.killTweensOf(target));
   },[stage]);
   return <div ref={host} className="universe-3d" aria-hidden="true"/>;
 }
